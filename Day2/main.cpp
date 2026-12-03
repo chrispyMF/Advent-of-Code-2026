@@ -2,6 +2,7 @@
 #include <stack>
 #include <map>
 #include <fstream>
+#include <cmath>
 
 static void reverseStack(std::stack<char> &st) {
     std::stack<char> temp;
@@ -11,20 +12,19 @@ static void reverseStack(std::stack<char> &st) {
     }
     st = temp;
 }
-static void setColorStack(std::stack<char> &st) {
+static void setColorStack(std::stack<char> &st, int size) {
     std::string pattern = "roygbv";
-    int repeats = 500; // Repeats the pattern 3 times (18 chars total)
 
     std::stack<char> colorStack;
 
-    for (int i = 0; i < repeats; ++i) {
-        // Iterate backwards so 'r' ends up on top
+    for (int i = 0; i < size; ++i) {
         for (auto it = pattern.rbegin(); it != pattern.rend(); ++it) {
             colorStack.push(*it);
         }
     }
     st = colorStack;
 }
+
 static void popNumber(std::stack<char> &st, int numPops) {
     for (int i = 0; i < numPops; ++i) {
         st.pop();
@@ -34,7 +34,7 @@ static void popNumber(std::stack<char> &st, int numPops) {
 int main() {
     std::stack<char> st;
     std::stack<char> colorStack;
-    std::map<char,int> charMap = {(r,1), (o,2), (y,3), (g,4), (b,5), (v,6)};
+    const std::map<char,int> CHARMAP = {{'r',1}, {'o',2}, {'y',3}, {'g',4}, {'b',5}, {'v',6}};
     std::fstream file("input.txt");
     char c;
 
@@ -42,21 +42,25 @@ int main() {
         st.push(c);
     }
     reverseStack(st);
-    setColorStack(colorStack);
+    setColorStack(colorStack, st.size() + 1);
 
     int mvCount = 0;
     while (!st.empty()) {
-        if (st.top() == colorStack.top()) {
-            mvCount++;
-            st.pop();
+        char target = st.top();
+        st.pop();
+        if (target == colorStack.top()) {
             popNumber(colorStack, 6);
+            mvCount += 6;
         }
         else {
-
+            int shift = ((CHARMAP.at(target) - CHARMAP.at(colorStack.top())) + 6) % 6;
+            popNumber(colorStack, shift);
+            mvCount+=shift;
         }
     }
 
-    std::cout << st.top() << std::endl;
+    std::cout << "The robot traveled a distance of " << mvCount << std::endl;
+    std::cout << st.empty() << std::endl;
     return 0;
 }
 
